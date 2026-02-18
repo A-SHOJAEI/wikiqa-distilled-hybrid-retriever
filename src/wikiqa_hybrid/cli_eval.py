@@ -1,0 +1,27 @@
+from __future__ import annotations
+
+import argparse
+
+from wikiqa_hybrid.config import ensure_directories, load_config
+from wikiqa_hybrid.evaluation import run_evaluation
+from wikiqa_hybrid.utils.logging import configure_logging
+from wikiqa_hybrid.utils.repro import set_global_seed
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Evaluate retrieval, QA, and systems metrics")
+    parser.add_argument("--config", required=True, help="Path to config YAML")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    configure_logging()
+    config = load_config(args.config)
+    ensure_directories(config)
+    set_global_seed(config.project.seed, deterministic=config.project.deterministic)
+    run_evaluation(config)
+
+
+if __name__ == "__main__":
+    main()

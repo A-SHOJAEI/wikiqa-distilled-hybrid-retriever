@@ -1,0 +1,70 @@
+project:
+  name: wikiqa-distilled-hybrid-retriever
+  title: Distilled Hybrid Retrieval for WikiQA Answer Selection
+  seed: 42
+  deterministic: true
+  artifact_dir: artifacts
+
+data:
+  mode: wikiqa
+  root_dir: data
+  raw_dir: data/raw
+  processed_dir: data/processed
+  cache_dir: data/interim
+  downloads: []
+  checksum_manifest: data/raw/checksums.lock.json
+  max_train_queries:
+  max_dev_queries:
+  max_passages:
+
+model:
+  dense_encoder_name: sentence-transformers/all-MiniLM-L6-v2
+  teacher_model_name: cross-encoder/ms-marco-MiniLM-L-6-v2
+  reader_type: lexical
+  query_max_length: 64
+  passage_max_length: 128
+  temperature: 0.05
+  distillation_weight: 0.5
+  learning_rate: 0.00002
+  weight_decay: 0.01
+  batch_size: 32
+  epochs: 3
+
+training:
+  num_workers: 0
+  gradient_accumulation_steps: 1
+  use_amp: true
+  hard_negative_k: 8
+  random_negative_k: 8
+  curriculum_start_epoch: 2
+  save_dir: artifacts/models
+
+experiments:
+  baseline_bm25_only:
+    type: bm25_only
+    use_distillation: false
+    use_hard_negatives: false
+    use_fusion: false
+  baseline_dense_vanilla:
+    type: dense
+    use_distillation: false
+    use_hard_negatives: false
+    use_fusion: false
+  full_hybrid:
+    type: dense
+    use_distillation: true
+    use_hard_negatives: true
+    use_fusion: true
+  ablation_no_distillation:
+    type: dense
+    use_distillation: false
+    use_hard_negatives: true
+    use_fusion: true
+
+evaluation:
+  top_k: 100
+  reader_top_k: 20
+  bm25_k1: 0.9
+  bm25_b: 0.4
+  fusion_alpha: 0.6
+  latency_warmup: 5
